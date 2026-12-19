@@ -1,0 +1,26 @@
+# EC2NodeClass: where and how Karpenter launches EC2 instances
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  # node IAM role created in 4-eks (includes ECR pull)
+  role: {{ .Values.nodeRoleName }}
+
+  # latest Amazon Linux 2023 EKS-optimised AMI
+  amiSelectorTerms:
+    - alias: al2023@latest
+
+  # private subnets tagged in 1-network
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: {{ .Values.clusterName }}
+
+  # node security group tagged in 4-eks
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: {{ .Values.clusterName }}
+
+  tags:
+    Project: alpenglow
+    Name: alpenglow-karpenter-node

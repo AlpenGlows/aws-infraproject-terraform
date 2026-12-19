@@ -1,0 +1,4 @@
+apiVersion: v2
+name: argocd-gitlab
+description: GitLab deploy token (SSM) via ESO → ArgoCD repository Secret, plus the root app-of-apps Application
+version: 0.2.0

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: argocd-ecr
+description: Generates an ECR token with ESO and writes it as an ArgoCD Helm repository Secret
+version: 0.1.0

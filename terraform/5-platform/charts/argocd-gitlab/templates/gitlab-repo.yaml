@@ -1,0 +1,43 @@
+# 1) SecretStore: read secrets from SSM Parameter Store with ESO's pod identity role
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: alpenglow-ssm
+  namespace: {{ .Release.Namespace }}
+spec:
+  provider:
+    aws:
+      service: ParameterStore
+      region: {{ .Values.region }}
+---
+# 2) username + token from SSM → ArgoCD Git repository Secret
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: alpenglow-gitlab-repo
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: 1h # a rotated token in SSM arrives within an hour
+  secretStoreRef:
+    name: alpenglow-ssm
+    kind: SecretStore
+  data:
+    - secretKey: username
+      remoteRef:
+        key: /alpenglow/argocd/gitlab-user
+    - secretKey: password
+      remoteRef:
+        key: /alpenglow/argocd/gitlab-token
+  target:
+    name: alpenglow-gitlab-repo
+    template:
+      metadata:
+        labels:
+          argocd.argoproj.io/secret-type: repository
+      data:
+        name: example-voting-app
+        type: git
+        url: {{ .Values.repoUrl }}
+        # Helm strips the outer braces; the inner ones are rendered by ESO
+        username: '{{ "{{ .username }}" }}'
+        password: '{{ "{{ .password }}" }}'

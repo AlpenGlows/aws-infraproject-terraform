@@ -1,0 +1,4 @@
+apiVersion: v2
+name: monitoring-secrets
+description: Grafana admin password from SSM via ESO → Secret in the monitoring namespace
+version: 0.1.0

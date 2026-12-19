@@ -1,0 +1,25 @@
+# Root Application (app-of-apps): reads argocd/apps/ in the application repo
+# and creates the child Applications (vote, result, worker, voting-db-redis).
+# Teardown: kubectl delete application voting-apps -n argocd
+# removes everything below it (Ingress → ALB, DNS records, PVC → EBS).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: voting-apps
+  namespace: {{ .Release.Namespace }}
+  # cascade delete to child Applications
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoUrl }}
+    targetRevision: main
+    path: argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Release.Namespace }}
+  syncPolicy:
+    automated:
+      prune: true    # Applications removed from Git are removed from the cluster
+      selfHeal: true # revert manual changes

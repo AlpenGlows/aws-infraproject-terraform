@@ -1,0 +1,35 @@
+# 1) SecretStore: read secrets from SSM Parameter Store with ESO's pod identity role
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: alpenglow-ssm
+  namespace: {{ .Release.Namespace }}
+spec:
+  provider:
+    aws:
+      service: ParameterStore
+      region: {{ .Values.region }}
+---
+# 2) password from SSM → Secret consumed by Grafana
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: grafana-admin
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: alpenglow-ssm
+    kind: SecretStore
+  data:
+    - secretKey: password
+      remoteRef:
+        key: /alpenglow/monitoring/grafana-admin-password
+  target:
+    name: grafana-admin
+    template:
+      data:
+        # keys expected by the Grafana chart
+        admin-user: admin
+        # Helm strips the outer braces; the inner ones are rendered by ESO
+        admin-password: '{{ "{{ .password }}" }}'

@@ -1,0 +1,23 @@
+# --- Suggested plugins ---
+cloudbees-folder
+antisamy-markup-formatter
+build-timeout
+credentials-binding
+timestamper
+ws-cleanup
+workflow-aggregator
+pipeline-graph-view
+git
+github-branch-source
+pipeline-github-lib
+matrix-auth
+email-ext
+mailer
+
+# --- Added for this project ---
+github
+docker-workflow
+aws-credentials
+warnings-ng
+configuration-as-code
+job-dsl

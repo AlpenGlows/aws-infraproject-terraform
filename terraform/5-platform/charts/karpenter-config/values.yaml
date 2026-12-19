@@ -1,0 +1,3 @@
+# filled in by Terraform (5-platform/karpenter.tf) from 4-eks outputs
+clusterName: ""
+nodeRoleName: ""

@@ -1,0 +1,38 @@
+# 1) Token generator: fetch an ECR auth token using ESO's pod identity role
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: ECRAuthorizationToken
+metadata:
+  name: ecr-token
+  namespace: {{ .Release.Namespace }}
+spec:
+  region: {{ .Values.region }}
+---
+# 2) Write the token into an ArgoCD repository Secret and refresh it hourly
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: alpenglow-ecr-helm-repo
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: 1h # the token is valid for 12 hours
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: ECRAuthorizationToken
+          name: ecr-token
+  target:
+    name: alpenglow-ecr-helm-repo
+    template:
+      metadata:
+        labels:
+          # ArgoCD treats Secrets with this label as repository credentials
+          argocd.argoproj.io/secret-type: repository
+      data:
+        name: alpenglow-charts
+        type: helm
+        enableOCI: "true"
+        url: {{ .Values.repoUrl }}
+        # Helm strips the outer braces; the inner ones are rendered by ESO
+        username: '{{ "{{ .username }}" }}'
+        password: '{{ "{{ .password }}" }}'
